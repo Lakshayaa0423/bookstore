@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Cart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🛍️ Your Shopping Cart</h1>
+    <nav>
+      <a href="index.html">⬅ Back to Store</a>
+    </nav>
+  </header>
+
+  <main>
+    <table id="cart-table">
+      <thead>
+        <tr>
+          <th>Book Title</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+          <th>Remove</th>
+        </tr>
+      </thead>
+      <tbody id="cart-body"></tbody>
+    </table>
+
+    <h2 id="total">Total: ₹0</h2>
+    <div class="cart-buttons">
+      <button id="clear-cart">Clear Cart</button>
+      <a href="checkout.html" class="checkout-btn">Proceed to Checkout</a>
+    </div>
+  </main>
+
+  <script>
+    const cartBody = document.getElementById("cart-body");
+    const totalEl = document.getElementById("total");
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function renderCart() {
+      cartBody.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        const row = document.createElement("tr");
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        row.innerHTML = `
+          <td>${item.title}</td>
+          <td>₹${item.price}</td>
+          <td>
+            <button onclick="changeQty(${index}, -1)">-</button>
+            ${item.quantity}
+            <button onclick="changeQty(${index}, 1)">+</button>
+          </td>
+          <td>₹${subtotal}</td>
+          <td><button onclick="removeItem(${index})">❌</button></td>
+        `;
+        cartBody.appendChild(row);
+      });
+
+      totalEl.textContent = `Total: ₹${total}`;
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function changeQty(index, delta) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    document.getElementById("clear-cart").onclick = function() {
+      localStorage.removeItem("cart");
+      cart = [];
+      renderCart();
+    };
+
+    renderCart();
+  </script>
+</body>
+</html>

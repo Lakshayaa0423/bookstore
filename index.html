@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Book Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📚 Online Book Store</h1>
+    <nav>
+      <a href="cart.html">🛒 View Cart</a>
+    </nav>
+  </header>
+
+  <section class="filters">
+    <input type="text" id="search" placeholder="Search books...">
+    <select id="category">
+      <option value="All">All Categories</option>
+      <option value="Programming">Programming</option>
+      <option value="Web">Web Development</option>
+      <option value="Database">Database</option>
+      <option value="Python">Python</option>
+    </select>
+  </section>
+
+  <main id="book-list"></main>
+
+  <script>
+    const books = [
+      { id: 1, title: "Java Programming", author: "James Gosling", price: 450, category: "Programming" },
+      { id: 2, title: "HTML & CSS", author: "Jon Duckett", price: 350, category: "Web" },
+      { id: 3, title: "Learning SQL", author: "Alan Beaulieu", price: 500, category: "Database" },
+      { id: 4, title: "Python for Beginners", author: "Guido van Rossum", price: 400, category: "Python" },
+      { id: 5, title: "Data Structures in Java", author: "Narasimha Karumanchi", price: 600, category: "Programming" },
+      { id: 6, title: "Advanced CSS", author: "Eric Meyer", price: 420, category: "Web" }
+    ];
+
+    const bookList = document.getElementById("book-list");
+    const searchInput = document.getElementById("search");
+    const categorySelect = document.getElementById("category");
+
+    function displayBooks(list) {
+      bookList.innerHTML = "";
+      if (list.length === 0) {
+        bookList.innerHTML = "<p>No books found.</p>";
+        return;
+      }
+
+      list.forEach(book => {
+        const div = document.createElement("div");
+        div.classList.add("book-card");
+        div.innerHTML = `
+          <h3>${book.title}</h3>
+          <p>Author: ${book.author}</p>
+          <p>Category: ${book.category}</p>
+          <p>Price: ₹${book.price}</p>
+          <button onclick="addToCart(${book.id})">Add to Cart</button>
+        `;
+        bookList.appendChild(div);
+      });
+    }
+
+    function filterBooks() {
+      const query = searchInput.value.toLowerCase();
+      const category = categorySelect.value;
+      const filtered = books.filter(b => 
+        (b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query)) &&
+        (category === "All" || b.category === category)
+      );
+      displayBooks(filtered);
+    }
+
+    searchInput.addEventListener("keyup", filterBooks);
+    categorySelect.addEventListener("change", filterBooks);
+
+    function addToCart(id) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      const book = books.find(b => b.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.quantity++;
+      else cart.push({ ...book, quantity: 1 });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${book.title} added to cart!`);
+    }
+
+    displayBooks(books);
+  </script>
+</body>
+</html>
